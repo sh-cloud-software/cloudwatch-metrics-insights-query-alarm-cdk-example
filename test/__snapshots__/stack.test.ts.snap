@@ -1,0 +1,152 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`Stack Snapshot 1`] = `
+{
+  "Outputs": {
+    "AlarmName": {
+      "Description": "Name of the CloudWatch alarm",
+      "Value": {
+        "Ref": "ErrorMetricAlarm74C3555D",
+      },
+    },
+    "LambdaFunctionArn": {
+      "Description": "ARN of the sample Lambda function",
+      "Value": {
+        "Fn::GetAtt": [
+          "SampleFunction7DB1D36A",
+          "Arn",
+        ],
+      },
+    },
+    "LambdaFunctionName": {
+      "Description": "Name of the sample Lambda function",
+      "Value": {
+        "Ref": "SampleFunction7DB1D36A",
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "ErrorMetricAlarm74C3555D": {
+      "Properties": {
+        "AlarmDescription": "Alarm when Lambda functions tagged with errorMetric=high have more than 1 errors",
+        "AlarmName": "lambda-error-metric-alarm",
+        "ComparisonOperator": "GreaterThanThreshold",
+        "DatapointsToAlarm": 1,
+        "EvaluationPeriods": 1,
+        "Metrics": [
+          {
+            "Expression": "SELECT SUM(Errors) FROM "AWS/Lambda" WHERE tag."errorMetric" = 'high' GROUP BY tag."errorMetric"",
+            "Id": "expr_1",
+            "Label": "Lambda Errors with errorMetric=high",
+            "Period": 300,
+            "ReturnData": true,
+          },
+        ],
+        "Threshold": 1,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "SampleFunction7DB1D36A": {
+      "DependsOn": [
+        "SampleFunctionServiceRoleE420739A",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "[FILENAME REMOVED]",
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "SampleFunctionServiceRoleE420739A",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs24.x",
+        "Tags": [
+          {
+            "Key": "errorMetric",
+            "Value": "high",
+          },
+        ],
+        "Timeout": 30,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "SampleFunctionServiceRoleE420739A": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+        "Tags": [
+          {
+            "Key": "errorMetric",
+            "Value": "high",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;
